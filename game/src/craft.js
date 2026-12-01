@@ -1,52 +1,6 @@
-import { RECIPES } from "./config.js";
-
-const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const hasCosts = (inventory, costs) => Object.entries(costs).every(([item, amount]) => inventory[item] >= amount);
-const pay = (inventory, costs) => { for (const [item, amount] of Object.entries(costs)) inventory[item] -= amount; };
-
-function nearbyFire(world, player, range = 90) {
-  return world.structures.find((s) => s.kind === "campfire" && s.lit && distance(s, player) <= range) ?? null;
-}
-
-function placementPoint(player, world) {
-  for (const offset of [42, 58, 76]) {
-    const x = player.x + player.facing.x * offset;
-    const y = player.y + player.facing.y * offset;
-    if (world.isWalkable(x, y, 20, "player")) return { x, y };
-  }
-  return null;
-}
-
-export function craftRecipe(player, world, recipeKey) {
-  const recipe = RECIPES[recipeKey];
-  if (!recipe) return { ok: false, message: "Unknown recipe" };
-  if (!hasCosts(player.inventory, recipe.costs)) return { ok: false, message: `Need ${Object.entries(recipe.costs).map(([k, n]) => `${n} ${k}`).join(" + ")}` };
-  if (recipeKey === "cookedFish") {
-    const fire = nearbyFire(world, player);
-    if (!fire) return { ok: false, message: "Cook beside a campfire" };
-    pay(player.inventory, recipe.costs);
-    player.inventory.cookedFish += 1;
-    fire.cooking = (fire.cooking ?? 0) + 1;
-    fire.cookTimer = 0.9;
-    return { ok: true, message: "Fish cooked: warm food ready", structure: fire };
-  }
-  if (recipeKey === "spear" && player.inventory.spear > 0) return { ok: false, message: "Spear already equipped" };
-  if (recipeKey === "spear") {
-    pay(player.inventory, recipe.costs);
-    player.inventory.spear = 1;
-    return { ok: true, message: "Spear ready: longer reach, harder hits" };
-  }
-  const at = placementPoint(player, world);
-  if (!at) return { ok: false, message: "No room to build here" };
-  if (recipeKey !== "spear") {
-    const kind = recipeKey === "campfire" ? "campfire" : recipeKey === "wall" ? "wall" : "torch";
-    const structure = world.place(kind, at.x, at.y, { lit: kind !== "wall", phase: 0, cooking: 0, cookTimer: 0 });
-    if (!structure) return { ok: false, message: "Build on solid ground" };
-    pay(player.inventory, recipe.costs);
-    if (kind === "torch") player.inventory.torch += 1;
-    return { ok: true, message: `${recipe.label} built`, structure };
-  }
-}
-
-export function cookNearby(player, world) { return craftRecipe(player, world, "cookedFish"); }
-export function isNearCampfire(player, world, range = 90) { return Boolean(nearbyFire(world, player, range)); }
+import {RECIPES} from './config.js';
+function near(type,p,w,range=105){return w.structures.find(s=>s.type===type&&Math.hypot(s.x-p.x,s.y-p.y)<range);}
+export function craft(key,p,w){const r=RECIPES[key];if(!r)return{ok:false,message:'Unknown recipe'};for(const[k,n]of Object.entries(r.cost))if(p.inv[k]<n)return{ok:false,message:`Need ${n} ${k}`};for(const[k,n]of Object.entries(r.cost))p.inv[k]-=n;if(r.place){const x=p.x+p.face.x*48,y=p.y+p.face.y*48;const s=w.place(r.place,x,y);return{ok:true,message:`Built ${r.name}`,event:`build:${r.place}`,structure:s};}if(r.item==='axe'){p.axeTier=Math.max(p.axeTier,r.tier);p.inv.axe++;return{ok:true,message:r.name+' ready',event:'craft:axe'};}if(r.item==='spear'){p.hasSpear=true;p.inv.spear++;return{ok:true,message:'Spear crafted: reach and damage increased',event:'craft:spear'};}p.inv[r.item]++;return{ok:true,message:`Crafted ${r.name}`,event:`craft:${r.item}`};}
+export function cookFish(p,w){const fire=near('campfire',p,w);if(!fire)return{ok:false,message:'Cook beside a campfire'};if(!p.inv.fish)return{ok:false,message:'No fish to cook'};p.inv.fish--;fire.progress=1.6;fire.cooking=true;return{ok:true,message:'Fish is cooking',structure:fire};}
+export function dryFish(p,w){const rack=near('rack',p,w);if(!rack)return{ok:false,message:'Dry fish beside a rack'};if(!p.inv.fish)return{ok:false,message:'No fish to dry'};p.inv.fish--;rack.progress=4;rack.drying=true;return{ok:true,message:'Fish set to dry',structure:rack};}
+export function recipes(){return Object.entries(RECIPES).map(([id,r])=>({id,name:r.name,cost:Object.entries(r.cost).map(([k,n])=>`${n} ${k}`).join(' + ')}));}
