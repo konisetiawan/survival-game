@@ -1,25 +1,10 @@
-// EMBER ISLE tuning lives here so the simulation and renderer share one vocabulary.
-export const VIEW = { width: 1280, height: 720, tile: 48, worldWidth: 2200, worldHeight: 1600 };
-export const STEP = 1 / 60;
-export const DAY_SECONDS = 90;
-export const NIGHT_SECONDS = 60;
-export const CYCLE_SECONDS = DAY_SECONDS + NIGHT_SECONDS;
-export const PLAYER = { speed: 175, sprint: 1.62, radius: 13, maxHealth: 100, hungerDrain: 0.48, sprintDrain: 0.72, regen: 1.8, attackCooldown: 0.42, attackReach: 54, attackArc: 1.45, damage: 24 };
-export const GATHER = { range: 58, tree: { wood: 3, fiber: 1 }, rock: { stone: 3 }, bush: { berry: 2, fiber: 1 }, fishing: { fish: 1 } };
-export const RECIPES = {
-  campfire: { label: "Campfire", costs: { wood: 5, stone: 3 } },
-  wall: { label: "Wooden Wall", costs: { wood: 4 } },
-  torch: { label: "Torch", costs: { wood: 2, fiber: 1 } },
-  spear: { label: "Spear", costs: { wood: 3, stone: 2 } },
-  cookedFish: { label: "Cooked Fish", costs: { fish: 1 } },
-};
-export const ENEMIES = {
-  wolfDay: { speed: 48, health: 44, damage: 12, range: 27, cooldown: 1.45, sight: 310 },
-  wolfNight: { speed: 78, health: 54, damage: 12, range: 29, cooldown: 1.05, sight: 470 },
-  wraith: { speed: 94, health: 38, damage: 18, range: 28, cooldown: 1.15, sight: 540 },
-};
-export const SPAWN = { dayWolfEvery: 23, nightPackEvery: 17, packMin: 3, packMax: 5, wraithEvery: 24, maxEnemies: 16 };
-export const ITEMS = ["wood", "stone", "fiber", "berry", "fish", "cookedFish", "meat", "torch", "spear"];
-export const ITEM_LABELS = { wood: "Wood", stone: "Stone", fiber: "Fiber", berry: "Berries", fish: "Fish", cookedFish: "Cooked Fish", meat: "Meat", torch: "Torch", spear: "Spear" };
-export const COLORS = { grass: "#3f6843", grass2: "#47754a", sand: "#c5a66c", water: "#183f4c", text: "#f4e9cf", panel: "#17252b" };
-export const FONT = "system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+export const FIELD={width:1280,height:720,worldW:2200,worldH:1600,step:1/60,day:90,night:60};
+export const PLAYER={speed:190,sprint:285,health:100,hunger:100,reach:58,damage:12};
+export const ITEMS=['wood','stone','fiber','berry','fish','meat','cookedFish','driedFish','herb','torch','spear','axe','bandage','wall','campfire','shelter','rack'];
+export const ITEM_COUNT=ITEMS.length;
+export const LABEL={wood:'Wood',stone:'Stone',fiber:'Fiber',berry:'Berry',fish:'Fish',meat:'Meat',cookedFish:'Cooked fish',driedFish:'Dried fish',herb:'Herb',torch:'Torch',spear:'Spear',axe:'Axe',bandage:'Bandage',wall:'Wall',campfire:'Campfire',shelter:'Shelter',rack:'Drying rack'};
+export const RECIPES={campfire:{cost:{wood:5,stone:3},place:'campfire',name:'Campfire'},wall:{cost:{wood:4},place:'wall',name:'Wood wall'},torch:{cost:{wood:2,fiber:1},item:'torch',name:'Torch'},crudeAxe:{cost:{wood:3},item:'axe',tier:1,name:'Crude axe'},axe:{cost:{wood:2,stone:2},item:'axe',tier:2,name:'Stone axe'},spear:{cost:{wood:3,stone:2},item:'spear',tier:1,name:'Spear'},bandage:{cost:{herb:1,fiber:1},item:'bandage',name:'Bandage'},shelter:{cost:{wood:8,stone:4},place:'shelter',name:'Shelter'},rack:{cost:{wood:4,fiber:2},place:'rack',name:'Drying rack'}};
+export const ENEMIES={wolf:{hp:48,speed:46,damage:12,reach:34,scale:1.28},wraith:{hp:42,speed:72,damage:18,reach:38,scale:1.1},alpha:{hp:150,speed:54,damage:16,reach:42,scale:1.85},boar:{hp:62,speed:50,damage:10,reach:42,scale:1.32}};
+export const QUESTS=[{id:'wood',text:'Gather 10 wood',event:'gather:wood',target:10,reward:4},{id:'stone',text:'Gather 5 stone',event:'gather:stone',target:5,reward:4},{id:'fire',text:'Build a campfire',event:'build:campfire',target:1,reward:5},{id:'cook',text:'Cook 3 fish',event:'cook',target:3,reward:5},{id:'spear',text:'Craft a spear',event:'craft:spear',target:1,reward:5},{id:'wolves',text:'Kill 5 wolves',event:'kill:wolf',target:5,reward:6},{id:'nights',text:'Survive 3 nights',event:'night',target:3,reward:8},{id:'shelter',text:'Build a shelter',event:'build:shelter',target:1,reward:8},{id:'dry',text:'Build a rack and dry 2 fish',event:'build:rack+dry',target:3,reward:8},{id:'alpha',text:'Defeat the Alpha Wolf',event:'kill:alpha',target:1,reward:15}];
+export const RANKS=[{at:0,name:'Castaway'},{at:3,name:'Camper'},{at:6,name:'Hunter'},{at:10,name:'Island Master'}];
+export const FONT='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
